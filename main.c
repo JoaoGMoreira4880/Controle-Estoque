@@ -588,7 +588,7 @@ int carregar_estoque(struct prateleira *p){
     int n_temp = 0;
     if (fscanf(arq, "%d", &n_temp) != 1)
     {
-        printf("Falha no carregamento !\n");
+        printf("Falha na leitura da capacidade !\n");
         fclose(arq);
         return 0;
     }
@@ -605,29 +605,41 @@ int carregar_estoque(struct prateleira *p){
     }
     if (n_temp <= 0)
     {
-        printf("Falha no carregamento !\n");
+        printf("Capacidade do arquivo inválida !\n");
         fclose(arq);
         return 0;
     }
     temp.capacidade = n_temp;
     if (fgets(temp.gama_produtos, 50, arq) == NULL)
     {
-        printf("Falha no carregamento !\n");
+        printf("Falha na leitura da gama de produtos !\n");
         fclose(arq);
         return 0;
     }
     tirar_enter(temp.gama_produtos);
+    if (temp.gama_produtos[0] == '\0')
+    {
+        printf("Arquivo sem gama de produtos !\n");
+        fclose(arq);
+        return 0;
+    }
+    if (p->gama_produtos[0] != '\0' && strcmp(p->gama_produtos, temp.gama_produtos) != 0)
+    {
+        printf("Gama de produtos do arquivo é diferente da prateleira !\n");
+        fclose(arq);
+        return 0;
+    }
     int nova_quantidade = 0;
     if (fscanf(arq, "%d", &nova_quantidade) != 1)
     {
-        printf("Falha no carregamento !\n");
+        printf("Falha na leitura da quantidade !\n");
         fclose(arq);
         return 0;
     }
     fgetc(arq);
     if (nova_quantidade < 0)
     {
-        printf("Falha no carregamento !\n");
+        printf("Quantidade inválida !\n");
         fclose(arq);
         return 0;
     }
@@ -654,7 +666,7 @@ int carregar_estoque(struct prateleira *p){
     {
         if (fgets(temp.produtos[i].nome, 50, arq) == NULL)
         {
-            printf("Falha no carregamento !\n");
+            printf("Falha na leitura do nome !\n");
             fclose(arq);
             free(temp.produtos);
             temp.produtos = NULL;
@@ -683,7 +695,7 @@ int carregar_estoque(struct prateleira *p){
         tirar_enter(temp.produtos[i].nome);
         if (temp.produtos[i].nome[0] == '\0')
         {
-            printf("Falha no carregamento !\n");
+            printf("Nome vazio !\n");
             fclose(arq);
             free(temp.produtos);
             temp.produtos = NULL;
@@ -708,15 +720,6 @@ int carregar_estoque(struct prateleira *p){
                 return 0;
             }
         }
-        
-       /* if (strcmp(temp.produtos[i].nome, p->produtos[i].nome) == 0)
-        {
-            printf("Produto duplicado no arquivo, falha no carregamento !\n");
-            fclose(arq);
-            free(temp.produtos);
-            temp.produtos = NULL;
-            return 0;
-        }*/
         char preco [50];
         char *fim;
         if (fgets(preco, sizeof(preco), arq) == NULL)
@@ -805,14 +808,6 @@ int carregar_estoque(struct prateleira *p){
             return 0;
         }
     }
-    if (p->quantidade < 0)
-    {
-        printf("Valores menores que zero não são aceitos !\n");
-        fclose(arq);
-        free(temp.produtos);
-        temp.produtos = NULL;
-        return 0;
-    }
     if (nova_quantidade > INT_MAX - p->quantidade)
     {
         printf("Muitos produtos no arquivo !\n");
@@ -831,7 +826,7 @@ int carregar_estoque(struct prateleira *p){
         temp.produtos = NULL;
         return 0;
     }
-    int capacidade_final = temp.capacidade;
+    int capacidade_final = p->capacidade;
     if (nova_total > capacidade_final)
     {
         capacidade_final = nova_total;
@@ -850,6 +845,7 @@ int carregar_estoque(struct prateleira *p){
         p->produtos = novo_vetor;
         p->capacidade = capacidade_final;
     }
+    meu_strcpy(p->gama_produtos, temp.gama_produtos);
     for (i = 0; i < nova_quantidade; i++)
     {
         p->produtos[p->quantidade] = temp.produtos[i];
