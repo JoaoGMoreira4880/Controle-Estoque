@@ -623,7 +623,14 @@ int carregar_estoque(struct prateleira *p){
         fclose(arq);
         return 0;
     }
-    if (p->gama_produtos[0] != '\0' && strcmp(p->gama_produtos, temp.gama_produtos) != 0)
+    if (p->gama_produtos[0] == '\0')
+    {
+        printf("Estado da prateleira inválido !\n");
+        fclose(arq);
+        return 0;
+    }
+    
+    if (strcmp(p->gama_produtos, temp.gama_produtos) != 0)
     {
         printf("Gama de produtos do arquivo é diferente da prateleira !\n");
         fclose(arq);
@@ -845,7 +852,6 @@ int carregar_estoque(struct prateleira *p){
         p->produtos = novo_vetor;
         p->capacidade = capacidade_final;
     }
-    meu_strcpy(p->gama_produtos, temp.gama_produtos);
     for (i = 0; i < nova_quantidade; i++)
     {
         p->produtos[p->quantidade] = temp.produtos[i];
@@ -930,6 +936,7 @@ int main (){
     }
     limpeza:
         printf("produtos = %p\n", (void*)prateleira1.produtos);
+        printf("[%s]\n", prateleira1.gama_produtos);
         free(prateleira1.produtos);
         prateleira1.produtos = NULL;
         return resultado;
